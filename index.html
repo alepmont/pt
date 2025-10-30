@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Registro - Ayuda Contextual</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.12.0/toastify.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .required {
+            color: var(--error-color);
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+            transform: scale(1.02);
+        }
+
+        .form-control.is-valid {
+            border-color: var(--success-color);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--error-color);
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .invalid-feedback, .valid-feedback {
+            font-size: 14px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .tooltip-icon {
+            cursor: help;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .password-strength {
+            height: 5px;
+            border-radius: 3px;
+            margin-top: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { background: var(--error-color); width: 33%; }
+        .strength-medium { background: var(--warning-color); width: 66%; }
+        .strength-strong { background: var(--success-color); width: 100%; }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .status-online {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-offline {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .char-counter {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2 class="form-title">📝 Registro de Usuario</h2>
+        
+        <form id="registrationForm" novalidate>
+            <!-- Nombre -->
+            <div class="mb-3">
+                <label for="nombre" class="form-label">
+                    Nombre completo <span class="required">*</span>
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" title="Ingrese su nombre y apellido">ℹ️</span>
+                </label>
+                <input 
+                    type="text" 
+                    class="form-control" 
+                    id="nombre" 
+                    name="nombre"
+                    placeholder="Ej: Juan Pérez"
+                    required
+                    minlength="3"
+                    maxlength="50"
+                >
+                <div class="invalid-feedback">Por favor ingrese un nombre válido (mínimo 3 caracteres)</div>
+                <div class="valid-feedback">¡Perfecto! ✓</div>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="email" class="form-label">
+                    Email <span class="required">*</span>
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" title="Usaremos este email para contactarte">ℹ️</span>
+                </label>
+                <input 
+                    type="email" 
+                    class="form-control" 
+                    id="email" 
+                    name="email"
+                    placeholder="ejemplo@correo.com"
+                    required
+                >
+                <div class="invalid-feedback">Por favor ingrese un email válido</div>
+                <div class="valid-feedback">Email válido ✓</div>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="mb-3">
+                <label for="telefono" class="form-label">
+                    Teléfono
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" title="Formato: +54 261 1234567">ℹ️</span>
+                </label>
+                <input 
+                    type="tel" 
+                    class="form-control" 
+                    id="telefono" 
+                    name="telefono"
+                    placeholder="+54 261 1234567"
+                    pattern="[\+]?[0-9\s\-]{8,20}"
+                >
+                <div class="invalid-feedback">Formato de teléfono inválido</div>
+                <div class="valid-feedback">Teléfono válido ✓</div>
+            </div>
+
+            <!-- País -->
+            <div class="mb-3">
+                <label for="pais" class="form-label">
+                    País <span class="required">*</span>
+                </label>
+                <select class="form-select" id="pais" name="pais" required>
+                    <option value="">Seleccione un país...</option>
+                    <option value="AR">Argentina</option>
+                    <option value="CL">Chile</option>
+                    <option value="UY">Uruguay</option>
+                    <option value="BR">Brasil</option>
+                    <option value="PY">Paraguay</option>
+                    <option value="MX">México</option>
+                    <option value="ES">España</option>
+                    <option value="US">Estados Unidos</option>
+                </select>
+                <div class="invalid-feedback">Por favor seleccione un país</div>
+                <div class="valid-feedback">País seleccionado ✓</div>
+            </div>
+
+            <!-- Contraseña -->
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    Contraseña <span class="required">*</span>
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" title="Mínimo 8 caracteres, incluye mayúsculas, minúsculas y números">ℹ️</span>
+                </label>
+                <input 
+                    type="password" 
+                    class="form-control" 
+                    id="password" 
+                    name="password"
+                    placeholder="••••••••"
+                    required
+                    minlength="8"
+                >
+                <div class="password-strength" id="passwordStrength"></div>
+                <div class="invalid-feedback">La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números</div>
+                <div class="valid-feedback">Contraseña segura ✓</div>
+            </div>
+
+            <!-- Confirmar Contraseña -->
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label">
+                    Confirmar contraseña <span class="required">*</span>
+                </label>
+                <input 
+                    type="password" 
+                    class="form-control" 
+                    id="confirmPassword" 
+                    name="confirmPassword"
+                    placeholder="••••••••"
+                    required
+                >
+                <div class="invalid-feedback">Las contraseñas no coinciden</div>
+                <div class="valid-feedback">Las contraseñas coinciden ✓</div>
+            </div>
+
+            <!-- Bio -->
+            <div class="mb-3">
+                <label for="bio" class="form-label">
+                    Biografía
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" title="Cuéntanos un poco sobre ti">ℹ️</span>
+                </label>
+                <textarea 
+                    class="form-control" 
+                    id="bio" 
+                    name="bio"
+                    rows="3"
+                    maxlength="200"
+                    placeholder="Escribe algo sobre ti..."
+                ></textarea>
+                <div class="char-counter">
+                    <span id="charCount">0</span> / 200 caracteres
+                </div>
+            </div>
+
+            <!-- Términos -->
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="terminos" required>
+                <label class="form-check-label" for="terminos">
+                    Acepto los términos y condiciones <span class="required">*</span>
+                </label>
+                <div class="invalid-feedback">Debes aceptar los términos y condiciones</div>
+            </div>
+
+            <!-- Botón de envío -->
+            <button type="submit" class="btn btn-submit" id="submitBtn">
+                Registrarme 🚀
+            </button>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Toastify JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.12.0/toastify.min.js"></script>
+
+    <script>
+        // Sonidos
+        const sounds = {
+            success: () => {
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzPLZiDUIGGS57OmnUBELTqTj8bllHAU2j9bxy3gsBSh+zPDekj8LFV241+mrVhILSKDf8r1tIgUsgs7y2ogzBxlru+znp1EQC1Cn4/C2ZBwGN5HX8sx5LAUnd8jw3Y9ACxRftOnrp1QTCkef4PK9bSIFK4HM8tmINQcZabrq56hSEQtPpePxt2QcBTaP1vHMdywGKH/M8N+RPwsUXrTn66hUEwpIot/xvW4iBS2Czv');
+                audio.play().catch(() => {});
+            },
+            error: () => {
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzPLZiDUIGGS57OmnUBELTqTj8bllHAU2j9bxy3gsBSh+zPDekj8LFV241+mrVhILSKDf8r1tIgUsgs7y2ogzBxlru+znp1EQC1Cn4/C2ZBwGN5HX8sx5LAUnd8jw3Y9ACxRftOnrp1QTCkef4PK9bSIFK4HM8tmINQcZabrq56hSEQtPpePxt2QcBTaP1vHMdywGKH/M8N+RPwsUXrTn66hUEwpIot/xvW4iBS2Czv');
+                audio.play().catch(() => {});
+            },
+            click: () => {
+                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzPLZiDUIGGS57OmnUBELTqTj8bllHAU2j9bxy3gsBSh+zPDekj8LFV241+mrVhILSKDf8r1tIgUsgs7y2ogzBxlru+znp1EQC1Cn4/C2ZBwGN5HX8sx5LAUnd8jw3Y9ACxRftOnrp1QTCkef4PK9bSIFK4HM8tmINQcZabrq56hSEQtPpePxt2QcBTaP1vHMdywGKH/M8N+RPwsUXrTn66hUEwpIot/xvW4iBS2Czv');
+                audio.play().catch(() => {});
+            }
+        };
+
+        // Inicializar tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
+
+        // Referencias
+        const form = document.getElementById('registrationForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const bioTextarea = document.getElementById('bio');
+        const charCount = document.getElementById('charCount');
+
+        // Validación en tiempo real
+        form.querySelectorAll('input, select, textarea').forEach(input => {
+            input.addEventListener('blur', () => validateField(input));
+            input.addEventListener('input', () => {
+                if (input.classList.contains('is-invalid')) {
+                    validateField(input);
+                }
+            });
+            input.addEventListener('focus', () => sounds.click());
+        });
+
+        // Validar campo individual
+        function validateField(field) {
+            const value = field.value.trim();
+            let isValid = true;
+
+            if (field.hasAttribute('required') && !value) {
+                isValid = false;
+            } else if (field.type === 'email' && value) {
+                isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+            } else if (field.id === 'password' && value) {
+                isValid = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(value);
+                updatePasswordStrength(value);
+            } else if (field.id === 'confirmPassword' && value) {
+                isValid = value === passwordInput.value;
+            } else if (field.type === 'tel' && value) {
+                isValid = field.validity.valid;
+            } else if (field.hasAttribute('minlength') && value) {
+                isValid = value.length >= field.getAttribute('minlength');
+            }
+
+            if (isValid) {
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+                sounds.success();
+            } else {
+                field.classList.remove('is-valid');
+                field.classList.add('is-invalid');
+                sounds.error();
+            }
+
+            return isValid;
+        }
+
+        // Fuerza de contraseña
+        function updatePasswordStrength(password) {
+            const strengthBar = document.getElementById('passwordStrength');
+            let strength = 0;
+
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/\d/.test(password)) strength++;
+            if (/[^a-zA-Z\d]/.test(password)) strength++;
+
+            strengthBar.className = 'password-strength';
+            if (strength <= 2) {
+                strengthBar.classList.add('strength-weak');
+            } else if (strength === 3) {
+                strengthBar.classList.add('strength-medium');
+            } else {
+                strengthBar.classList.add('strength-strong');
+            }
+        }
+
+        // Contador de caracteres
+        bioTextarea.addEventListener('input', () => {
+            charCount.textContent = bioTextarea.value.length;
+        });
+
+        // Monitoreo de conexión
+        let isOnline = navigator.onLine;
+
+        function updateConnectionStatus(online) {
+            isOnline = online;
+            submitBtn.disabled = !online;
+
+            if (online) {
+                Toastify({
+                    text: "✅ Conexión restaurada",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    style: {
+                        background: "#28a745",
+                    }
+                }).showToast();
+                sounds.success();
+            } else {
+                Toastify({
+                    text: "⚠️ Sin conexión a Internet",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    style: {
+                        background: "#dc3545",
+                    }
+                }).showToast();
+                sounds.error();
+            }
+        }
+
+        window.addEventListener('online', () => updateConnectionStatus(true));
+        window.addEventListener('offline', () => updateConnectionStatus(false));
+
+        // Envío del formulario
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sounds.click();
+
+            let isValid = true;
+            form.querySelectorAll('input, select, textarea').forEach(input => {
+                if (input.hasAttribute('required') || input.value) {
+                    if (!validateField(input)) {
+                        isValid = false;
+                    }
+                }
+            });
+
+            if (isValid && isOnline) {
+                Toastify({
+                    text: "🎉 Registro exitoso",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "center",
+                    style: {
+                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                    }
+                }).showToast();
+                sounds.success();
+                
+                setTimeout(() => {
+                    form.reset();
+                    form.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                        el.classList.remove('is-valid', 'is-invalid');
+                    });
+                    charCount.textContent = '0';
+                }, 2000);
+            } else if (!isOnline) {
+                sounds.error();
+            }
+        });
+
+        // Estado inicial de conexión
+        if (!isOnline) {
+            submitBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>
